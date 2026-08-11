@@ -1,0 +1,2 @@
+recursive-include src/longtask_studio/web_assets *.html *.css *.js
+include LICENSE README.md SECURITY.md THIRD_PARTY_NOTICES.md

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Longtask Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">Longtask Studio</div>
+      <nav aria-label="Task navigation">
+        <button class="nav-item active" type="button">
+          <span class="status-mark" aria-hidden="true"></span>
+          <span id="nav-task">Synthetic research brief</span>
+        </button>
+      </nav>
+      <div class="safety-note">
+        <span aria-hidden="true">◼</span>
+        <div><strong>Local simulation</strong><small>No shell or network access</small></div>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div>
+          <p class="muted" id="target-user">Research lead</p>
+          <h1 id="task-title">Synthetic research brief</h1>
+        </div>
+        <div class="run-state"><span id="state-dot"></span><strong id="run-status">Loading</strong></div>
+      </header>
+
+      <section class="workspace-grid">
+        <div class="primary-column">
+          <section class="outcome-block" aria-labelledby="outcome-heading">
+            <h2 id="outcome-heading">Outcome</h2>
+            <p id="task-outcome">Loading task outcome...</p>
+          </section>
+
+          <section aria-labelledby="plan-heading">
+            <div class="section-heading"><h2 id="plan-heading">Plan</h2><span id="plan-count">0 steps</span></div>
+            <ol class="plan" id="plan-list"></ol>
+          </section>
+        </div>
+
+        <aside class="inspector">
+          <section aria-labelledby="budget-heading">
+            <h2 id="budget-heading">Budget</h2>
+            <dl class="budget-list">
+              <div><dt>Steps</dt><dd id="budget-steps">0 / 0</dd></div>
+              <div><dt>Units</dt><dd id="budget-units">0 / 0</dd></div>
+              <div><dt>Elapsed limit</dt><dd id="budget-time">0s</dd></div>
+            </dl>
+          </section>
+
+          <section class="approval" id="approval-panel" aria-labelledby="approval-heading">
+            <h2 id="approval-heading">Approval required</h2>
+            <p id="approval-copy">No step is waiting for approval.</p>
+            <button type="button" disabled>Review approval</button>
+            <small>State changes remain explicit CLI actions.</small>
+          </section>
+
+          <section aria-labelledby="acceptance-heading">
+            <h2 id="acceptance-heading">Acceptance</h2>
+            <ul class="checks" id="acceptance-list"></ul>
+          </section>
+        </aside>
+      </section>
+
+      <section class="ledger" aria-labelledby="ledger-heading">
+        <div class="section-heading"><h2 id="ledger-heading">Evidence ledger</h2><span>Append-only receipts</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Time</th><th>Event</th><th>Step</th><th>Receipt</th></tr></thead>
+            <tbody id="ledger-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="error-banner" id="error-banner" role="alert" hidden></div>
+</body>
+</html>

@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "id": "synthetic-research-brief",
+  "title": "Synthetic research brief",
+  "target_user": "Research lead",
+  "outcome": "A reviewed synthetic research brief, recovery receipt, and coding appendix with explicit acceptance evidence.",
+  "budgets": {
+    "max_steps": 5,
+    "max_units": 12,
+    "max_seconds": 600
+  },
+  "steps": [
+    {
+      "id": "research",
+      "title": "Synthesize bounded source notes",
+      "kind": "simulate_research",
+      "units": 3,
+      "requires_approval": false,
+      "params": {
+        "path": "artifacts/research-brief.md",
+        "question": "How can a local workbench make long AI tasks safer and easier to verify?",
+        "sources": [
+          "Synthetic source A: operators need finite plans and visible stop conditions.",
+          "Synthetic source B: reviewers need artifact hashes and approval receipts.",
+          "Synthetic source C: recovery should resume the failed step without replaying completed work."
+        ],
+        "findings": [
+          "Expose outcome, plan, budget, approval, recovery, and acceptance as first-class state.",
+          "Keep the default executor closed and simulation-only.",
+          "Separate limit exhaustion from successful acceptance."
+        ]
+      }
+    },
+    {
+      "id": "scope-approval",
+      "title": "Approve the synthetic scope",
+      "kind": "write_artifact",
+      "units": 1,
+      "requires_approval": true,
+      "params": {
+        "path": "artifacts/approval-note.txt",
+        "content": "The reviewer approved the synthetic, local-only scope.\n"
+      }
+    },
+    {
+      "id": "recovery-drill",
+      "title": "Prove deterministic failure recovery",
+      "kind": "fail_once",
+      "units": 2,
+      "requires_approval": false,
+      "params": {
+        "path": "artifacts/recovery-receipt.txt",
+        "content": "Recovered on the second attempt without replaying completed steps.\n"
+      }
+    },
+    {
+      "id": "coding-appendix",
+      "title": "Create a simulated coding appendix",
+      "kind": "simulate_coding",
+      "units": 3,
+      "requires_approval": false,
+      "params": {
+        "path": "artifacts/coding-appendix.md",
+        "language": "Python",
+        "summary": "A simulation-only appendix describing a safe executor contract.",
+        "tests": [
+          "Reject unknown executor kinds",
+          "Reject paths outside the workspace",
+          "Stop before approval-gated work",
+          "Resume a synthetic first-attempt failure"
+        ]
+      }
+    },
+    {
+      "id": "final-note",
+      "title": "Append the acceptance handoff",
+      "kind": "append_artifact",
+      "units": 1,
+      "requires_approval": false,
+      "params": {
+        "path": "artifacts/research-brief.md",
+        "content": "\n## Handoff\nThis synthetic brief is ready for explicit acceptance.\n"
+      }
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "brief-exists",
+      "type": "artifact_exists",
+      "path": "artifacts/research-brief.md"
+    },
+    {
+      "id": "brief-disclosure",
+      "type": "contains",
+      "path": "artifacts/research-brief.md",
+      "value": "synthetic data"
+    },
+    {
+      "id": "recovery-proved",
+      "type": "contains",
+      "path": "artifacts/recovery-receipt.txt",
+      "value": "Recovered on the second attempt"
+    },
+    {
+      "id": "appendix-substantial",
+      "type": "min_bytes",
+      "path": "artifacts/coding-appendix.md",
+      "value": 180
+    }
+  ]
+}
