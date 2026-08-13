@@ -11,19 +11,19 @@ task.json
 strict schema -> engine state machine -> safe built-in executor -> workspace artifact
                       |                         |
                       v                         v
-               atomic state.json        content hash receipt
+          locked atomic state.json      content hash receipt
                       |
                       v
-             append-only ledger.jsonl -> read-only loopback dashboard
+        bounded append-only ledger.jsonl -> Host-checked loopback dashboard
 ```
 
 ## Components
 
 - `model.py` fails closed on unknown task, step, parameter, and acceptance fields.
-- `storage.py` canonicalizes every artifact path, denies internal directories, writes snapshots atomically, and chains ledger receipt hashes.
-- `engine.py` owns all transitions. It checks budgets and approvals before executing a step, records attempts, and never repeats a completed step.
+- `storage.py` holds a workspace-wide writer lock, walks artifact paths through no-follow directory descriptors, fixes private permissions, writes snapshots atomically, caps ledger growth, and chains ledger receipt hashes.
+- `engine.py` owns all transitions. It checks budgets and approvals before work, checks the deadline again before committing completion and during acceptance, records attempts, and never repeats a completed step.
 - `cli.py` makes state changes explicit and returns `2` for a valid but non-complete run.
-- `web.py` serves GET-only APIs and static assets on loopback with a restrictive content security policy.
+- `web.py` serves GET-only APIs and static assets on loopback, rejects non-loopback `Host` headers, and sends restrictive browser security headers.
 
 ## State machine
 
@@ -34,6 +34,8 @@ strict schema -> engine state machine -> safe built-in executor -> workspace art
 ## Evidence model
 
 The snapshot is optimized for current state. The ledger is optimized for history. Each ledger event includes the prior event's receipt hash before its own canonical JSON is hashed. This makes accidental reorder or mutation detectable, but it is not a digital signature and does not protect against an attacker who can rewrite the whole local workspace.
+
+Only one writer may transition a workspace at a time. A competing CLI process fails immediately with a machine-readable error instead of waiting or overwriting newer state. The ledger maintains a checked tail summary so normal appends and dashboard reads do not repeatedly load unbounded history.
 
 ## Extension rule
 

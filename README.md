@@ -15,7 +15,9 @@ Long-running agents often expose implementation mechanics while hiding the buyer
 - Versioned JSON task packets with user, outcome, plan, budgets, and acceptance rules
 - Closed safe executors for synthetic research, coding summaries, file writes, appends, and a deterministic recovery drill
 - Explicit approval receipts for gated steps
-- Step, unit, and elapsed-time limits checked before execution
+- Step, unit, and elapsed-time limits checked around execution and acceptance
+- One-writer workspace locking with explicit busy errors
+- Bounded evidence storage and private file permissions
 - Atomic state plus an append-only, hash-chained evidence ledger
 - Resume from the exact failed or pending step without replaying completed work
 - Artifact existence, content, and size acceptance checks
@@ -24,7 +26,7 @@ Long-running agents often expose implementation mechanics while hiding the buyer
 
 ## Quickstart
 
-Requires Python 3.9 or newer.
+Requires Python 3.9 or newer on macOS or Linux. The security boundary uses POSIX file locking and descriptor-relative, no-follow filesystem operations; unsupported platforms fail closed instead of running without those controls.
 
 ```bash
 python3 -m venv .venv
@@ -67,6 +69,8 @@ longtask-studio serve --workspace "$DEMO_WORKSPACE" --port 8765
 ```
 
 Then visit `http://127.0.0.1:8765`. The server rejects non-loopback bind addresses and does not implement state-changing HTTP methods.
+
+The dashboard also rejects non-loopback `Host` headers, preventing an unrelated website from using DNS rebinding to read local task data.
 
 ## Task packet shape
 

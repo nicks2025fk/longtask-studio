@@ -10,7 +10,7 @@ from typing import List, Optional
 
 from .engine import Engine, EngineError
 from .model import SpecError, TaskSpec
-from .storage import PathSafetyError, Workspace
+from .storage import LedgerLimitError, PathSafetyError, Workspace, WorkspaceBusyError
 from .web import serve
 
 
@@ -89,7 +89,16 @@ def run_cli(argv: Optional[List[str]] = None) -> int:
         if args.command == "serve":
             serve(args.workspace, args.host, args.port)
             return 0
-    except (OSError, json.JSONDecodeError, SpecError, EngineError, PathSafetyError, ValueError) as exc:
+    except (
+        OSError,
+        json.JSONDecodeError,
+        SpecError,
+        EngineError,
+        PathSafetyError,
+        WorkspaceBusyError,
+        LedgerLimitError,
+        ValueError,
+    ) as exc:
         print(json.dumps({"error": str(exc), "type": type(exc).__name__}, ensure_ascii=False), file=sys.stderr)
         return 1
     return 1

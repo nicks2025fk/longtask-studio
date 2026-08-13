@@ -49,11 +49,11 @@ Longtask Studio makes those five questions first-class state.
 |---|---|---|
 | Arbitrary command execution | Shell gates and model-driven project commands | No shell, subprocess, eval, exec, dynamic import, or network executor |
 | Tool permission ambiguity | Powerful IPython surface and extensions | Closed executor allowlist with strict schema validation |
-| Loop and cost runaway | Multiple autonomous counters are required | Hard step, unit, and wall-clock budgets checked before every step |
+| Loop and cost runaway | Multiple autonomous counters are required | Hard step and unit limits plus wall-clock checks before and after steps and during acceptance |
 | Unreviewed side effects | Agent can modify files with user permissions | Writes restricted to the selected workspace; `.git` and internal state paths denied |
-| Path traversal / symlink escape | General project access | Canonical path containment check before every artifact write |
+| Path traversal / symlink escape | General project access | Descriptor-relative, no-follow file access with protected-path denial |
 | False completion | Limit exhaustion is not success | Separate acceptance checks and explicit `acceptance_failed` state |
-| Failure ambiguity | Long-running sessions can detach and recover | Append-only evidence ledger, atomic state snapshot, per-step attempts, deterministic resume |
+| Failure ambiguity | Long-running sessions can detach and recover | Bounded append-only evidence ledger, atomic state snapshot, one-writer lock, per-step attempts, deterministic resume |
 | Approval bypass | General agent autonomy | Gated steps stop fail-closed until an explicit local approval receipt exists |
 | Secret leakage | Provider credentials and environment may be present upstream | No provider integration, no environment capture, synthetic example data only |
 

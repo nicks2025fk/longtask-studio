@@ -6,7 +6,7 @@ import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Dict, Type
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlsplit
 
 from .storage import Workspace
 
@@ -21,6 +21,22 @@ def validate_bind_host(host: str) -> str:
     return host
 
 
+def validate_host_header(value: str) -> str:
+    if not value or any(character in value for character in "\r\n\\"):
+        raise SecurityError("dashboard requires a valid loopback Host header")
+    try:
+        parsed = urlsplit("//" + value)
+        hostname = parsed.hostname
+        parsed.port
+    except ValueError as exc:
+        raise SecurityError("dashboard requires a valid loopback Host header") from exc
+    if parsed.username is not None or parsed.password is not None:
+        raise SecurityError("dashboard Host header cannot contain credentials")
+    if hostname not in {"127.0.0.1", "localhost", "::1"}:
+        raise SecurityError("dashboard Host header must identify loopback")
+    return hostname
+
+
 def build_handler(workspace_root: Path) -> Type[BaseHTTPRequestHandler]:
     workspace = Workspace(workspace_root)
     assets = Path(__file__).with_name("web_assets")
@@ -32,9 +48,15 @@ def build_handler(workspace_root: Path) -> Type[BaseHTTPRequestHandler]:
             "Referrer-Policy": "no-referrer",
             "X-Frame-Options": "DENY",
             "Cache-Control": "no-store",
+            "Cross-Origin-Resource-Policy": "same-origin",
         }
 
         def do_GET(self) -> None:
+            try:
+                validate_host_header(self.headers.get("Host", ""))
+            except SecurityError:
+                self.send_error(421, "loopback Host required")
+                return
             route = urlparse(self.path).path
             if route == "/api/state":
                 self._json(workspace.load_state() or {})
@@ -43,7 +65,7 @@ def build_handler(workspace_root: Path) -> Type[BaseHTTPRequestHandler]:
                 self._json(workspace.load_task() or {})
                 return
             if route == "/api/ledger":
-                self._json({"events": workspace.read_events(newest_first=True)[:100]})
+                self._json({"events": workspace.read_events(limit=100, newest_first=True)})
                 return
             mapping = {
                 "/": ("index.html", "text/html; charset=utf-8"),
@@ -65,10 +87,13 @@ def build_handler(workspace_root: Path) -> Type[BaseHTTPRequestHandler]:
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
-            for key, value in self.security_headers.items():
-                self.send_header(key, value)
             self.end_headers()
             self.wfile.write(body)
+
+        def end_headers(self) -> None:
+            for key, value in self.security_headers.items():
+                self.send_header(key, value)
+            super().end_headers()
 
         def log_message(self, fmt: str, *args: object) -> None:
             return
